@@ -256,7 +256,15 @@ public final class HubBridge: NSObject, @unchecked Sendable {
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("hub-pairing-\(UUID().uuidString).plist")
         try contents.write(to: tmp, atomically: true, encoding: .utf8)
         defer { try? FileManager.default.removeItem(at: tmp) }
-        try PairingFileManager.shared.importPairingFile(from: tmp)
+        // hub: Tailscale/reflector path needs RemotePairing (iOS refuses lockdown sessions over a non-IPsec tunnel),
+        // so a file with both credential sets is imported as RemotePairing instead of failing as "ambiguous".
+        do {
+            try PairingFileManager.shared.importPairingFile(from: tmp)
+        } catch {
+            log("pairing", "file has both RemotePairing and lockdown credentials; using RemotePairing (works over Tailscale)")
+            try PairingFileManager.shared.importPairingFile(from: tmp, preferred: .rppairing)
+        }
+        log("pairing", "protocol: \(PairingFileManager.shared.preferredProtocol.map { "\($0)" } ?? "auto")")
         UserDefaults.standard.isPairingReset = false
         log("pairing", "pairing file imported")
         let linked = await startDeviceLink()
