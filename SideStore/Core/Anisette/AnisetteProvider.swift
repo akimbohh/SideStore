@@ -61,8 +61,13 @@ enum AnisetteProvider {
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await URLSession.shared.data(for: req)
         let status = (response as? HTTPURLResponse)?.statusCode ?? -1
-        guard status == 200, let dict = try JSONSerialization.jsonObject(with: data) as? [String: String] else {
+        guard status == 200, var dict = try JSONSerialization.jsonObject(with: data) as? [String: String] else {
             throw SideSign.AnisetteError.badServerResponse(statusCode: status, payload: String(decoding: data.prefix(300), as: UTF8.self))
+        }
+        // hub: servers spell some keys differently (anisette-server-rs: "X-MMe-Client-Info"); AnisetteKit looks up exact spellings
+        for key in ["X-Mme-Client-Info", "X-Mme-Device-Id", "X-Apple-I-MD-LU", "X-Apple-I-MD-RINFO", "X-Apple-I-MD", "X-Apple-I-MD-M",
+                    "X-Apple-I-SRL-NO", "X-Apple-I-Client-Time", "X-Apple-Locale", "X-Apple-I-TimeZone", "User-Agent"] where dict[key] == nil {
+            if let match = dict.first(where: { $0.key.caseInsensitiveCompare(key) == .orderedSame }) { dict[key] = match.value }
         }
         return try SideSign.AnisetteDataManager.validateAndCreateAnisetteData(from: dict)
     }
