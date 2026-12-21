@@ -179,7 +179,7 @@ public final class HubBridge: NSObject, @unchecked Sendable {
         stage("apple")
         log("apple", "signing in as \(Self.mask(email))…")
         let handler = HeadlessSignInHandler(email: email, password: password, bridge: self)
-        let result = try await AuthManager.shared.signIn(handler: handler, skipResign: true, skipHowTos: true)
+        let result = try await AuthManager.shared.signIn(skipResign: true, skipHowTos: true, handler: handler)
         if let err = handler.lastError, result.certificate == nil { throw err }
         stage("certificate")
         log("certificate", result.certificate != nil ? "signing certificate ready" : "no certificate (skipped)")
