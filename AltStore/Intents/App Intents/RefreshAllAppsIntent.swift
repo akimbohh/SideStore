@@ -104,7 +104,7 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
 {
     static let intentClassName = "RefreshAllIntent"
     
-    static var title: LocalizedStringResource = "Refresh All Apps"
+    static var title: LocalizedStringResource = "Refresh Hub"
     static var description = IntentDescription("Refreshes your sideloaded apps to prevent them from expiring.")
     
     static var parameterSummary: some ParameterSummary {
@@ -114,7 +114,7 @@ struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, Predictab
     static var predictionConfiguration: some IntentPredictionConfiguration {
         IntentPrediction {
             DisplayRepresentation(
-                title: "Refresh All Apps",
+                title: "Refresh Hub",
                 subtitle: ""
             )
         }

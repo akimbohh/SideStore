@@ -31,8 +31,8 @@ public enum AppConstants {
     }
     
     public enum Connection {
-        public static let defaultOverrideIP     = "10.7.0.1"
-        public static let defaultRemoteServerIP = "10.7.0.1"
+        public static let defaultOverrideIP     = "100.65.65.26"   // hub: sidestore-reflector on Tailscale
+        public static let defaultRemoteServerIP = "100.65.65.26"   // hub: sidestore-reflector on Tailscale
     }
     
     public enum Sources {
@@ -65,7 +65,7 @@ public enum AppConstants {
         public static let hiddenBaseDirectoryName     = ".anisette"
         public static let appSupportSubdirectory      = "SideStore"
         public static let defaultDeviceSerialNumber   = "0"
-        public static let defaultODAMetadataURL       = URL(string: "https://zzz.haus/oda.json")!
+        public static let defaultODAMetadataURL       = URL(string: "https://mimo-vps.tail7a033f.ts.net:6443")!   // hub: no on-device/public anisette
         public static var defaultODAMetadataURLString: String { defaultODAMetadataURL.absoluteString }
 
         // Proxied from upstream SideSign
@@ -95,8 +95,8 @@ public enum AppConstants {
         }
 
         public enum Servers {
-            public static let defaultSource        = "https://servers.sidestore.io/servers.json"
-            public static let defaultServerURL     = "https://ani.sidestore.io"
+            public static let defaultSource        = "https://mimo-vps.tail7a033f.ts.net:6443"   // hub: our server only
+            public static let defaultServerURL     = "https://mimo-vps.tail7a033f.ts.net:6443"   // hub: our server only
             public static let connectivityCheckURL = URL(string: "https://www.apple.com/library/test/success.html")!
         }
 

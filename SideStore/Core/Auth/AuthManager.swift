@@ -143,10 +143,11 @@ public final class AuthManager: @unchecked Sendable {
         skipDeviceRegistration: Bool = false,
         skipCertificateProvisioning: Bool = false,
         skipResign: Bool = false,
-        skipHowTos: Bool = false
+        skipHowTos: Bool = false,
+        handler: (SignInHandler & AnisetteServerHandler)? = nil   // hub: headless sign-in (HubBridge)
     ) async throws -> SignInResult {
         let dbBackgroundContext = DatabaseManager.shared.persistentContainer.newBackgroundContext()
-        let signInFlowHandler = SignInFlowHandler(presentingViewController: presentingViewController)
+        let signInFlowHandler: SignInHandler & AnisetteServerHandler = handler ?? SignInFlowHandler(presentingViewController: presentingViewController)
         let context = StandaloneOperationContext(
             steps: .signIn,
             dbBackgroundContext: dbBackgroundContext

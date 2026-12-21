@@ -552,8 +552,8 @@ public extension UserDefaults
             #keyPath(UserDefaults.menuAnisetteURL): AppConstants.Anisette.Servers.defaultServerURL,
             #keyPath(UserDefaults.isAnisetteOfflineMode): false,
             #keyPath(UserDefaults.disableAnisetteRotation): false,
-            #keyPath(UserDefaults.useOnDeviceAnisette): true,
-            #keyPath(UserDefaults.useLocalVPN): true,
+            #keyPath(UserDefaults.useOnDeviceAnisette): false,   // hub
+            #keyPath(UserDefaults.useLocalVPN): false,   // hub: reflector, no LocalDevVPN
             #keyPath(UserDefaults.acceptIPv6ConnectionConfig): false,
             #keyPath(UserDefaults.isAutoRetryRemotePairingPortEnabled): true,
             #keyPath(UserDefaults.enableEMPforWireguard): false,

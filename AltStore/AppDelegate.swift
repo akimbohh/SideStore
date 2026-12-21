@@ -140,11 +140,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         
 
         // Trigger daily boot sync for Anisette servers if needed
-        if !UserDefaults.standard.useOnDeviceAnisette{
-            Task.detached {
-                await AnisetteServersManager.shared.performDailySyncIfNeeded()
-            }
-        }
+        // hub: no public anisette server list sync (only our server is used)
 
         // Recreate Database if requested
         // NOTE: Userdefaults are local to the SideStore.app sandbox and are not shared

@@ -489,7 +489,7 @@ private struct LocalDevVPNStep: View {
             return
         }
 
-        let targetIp = ConnectionConfig.shared.tunnelPeerIp ?? "10.7.0.1"
+        let targetIp = ConnectionConfig.shared.tunnelPeerIp ?? AppConstants.Connection.defaultRemoteServerIP
         if !targetIp.isEmpty, Minimuxer.shared.core.testDeviceConnection(ifaddr: targetIp, timeout: 200) {
             isConnected = true
             errorMessage = nil
