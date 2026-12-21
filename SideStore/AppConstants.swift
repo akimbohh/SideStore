@@ -69,7 +69,7 @@ public enum AppConstants {
         public static var defaultODAMetadataURLString: String { defaultODAMetadataURL.absoluteString }
 
         // Proxied from upstream SideSign
-        public static let defaultClientInfo           = Constants.Anisette.defaultClientInfo
+        public static let defaultClientInfo           = Constants.Anisette.defaultClientInfo.replacingOccurrences(of: "macOS;", with: "Mac OS X;")   // hub: Apple GSA 503s "macOS;" since 2026-11-20 (SideStore #1745)
         public static let defaultUserAgent            = Constants.Anisette.defaultUserAgent
 
         public enum URLs {

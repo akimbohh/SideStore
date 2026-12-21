@@ -156,7 +156,9 @@ public actor AnisetteConfigManager {
     public func makeRequestHeaders() -> AnisetteRequestHeaders {
         let config = loadConfig()
         return AnisetteRequestHeaders().with {
-            $0.clientInfo = config.clientInfo.isEmpty ? AppConstants.Anisette.defaultClientInfo : config.clientInfo
+            // hub: Apple's GSA edge returns 503 "Unparsable format" for "macOS;" client info (SideStore #1745)
+            $0.clientInfo = (config.clientInfo.isEmpty ? AppConstants.Anisette.defaultClientInfo : config.clientInfo)
+                .replacingOccurrences(of: "macOS;", with: "Mac OS X;")
             $0.userAgent  = config.userAgent.isEmpty ? AppConstants.Anisette.defaultUserAgent : config.userAgent
             if let customLU = config.customLocalUserID, !customLU.isEmpty { $0.localUserID = customLU }
             if let customDev = config.customDeviceID, !customDev.isEmpty { $0.deviceID = customDev }
