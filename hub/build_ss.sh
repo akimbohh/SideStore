@@ -12,6 +12,12 @@ f="$A/https___github_com_krzyzanowskim_OpenSSL_releases_download_3_6_2000_OpenSS
 [ -f "$f" ] || curl -fsSL "https://github.com/krzyzanowskim/OpenSSL/releases/download/3.6.2000/OpenSSL.xcframework.zip" -o "$f"
 f="$A/https___github_com_mahee96_unicorn_releases_download_2_1_4_multiarch_Unicorn_xcframework_zip"
 [ -f "$f" ] || curl -fsSL "https://github.com/mahee96/unicorn/releases/download/2.1.4-multiarch/Unicorn.xcframework.zip" -o "$f"
+# hub patches to pinned submodules (e.g. SideSign: Base64 v3 identifier for standard anisette servers)
+for p in hub/patches/sidesign-*.patch; do
+  [ -f "$p" ] || continue
+  git -C Dependencies/SideSign apply --check "$SRC/$p" 2>/dev/null && git -C Dependencies/SideSign apply "$SRC/$p" && echo "applied $p" || { echo "PATCH FAILED: $p"; exit 1; }
+done
+grep -n "cleanIdentifier = " Dependencies/SideSign/Sources/Anisette/RemoteAnisetteDataProvider.swift | tee "$OUT/ss-patch-check.txt"
 rm -rf AltStore/Resources/Icons.xcassets/Modern/*
 NSUnbufferedIO=YES make -B build > "$OUT/ss-build.log" 2>&1
 rc=$?

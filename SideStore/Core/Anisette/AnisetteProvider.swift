@@ -16,7 +16,58 @@ enum AnisetteProvider {
         return try await fetchRemote(handler: handler)
     }
 
+    /// hub: which path produced the last anisette data ("v3", "v3 (re-provisioned)", "v1 fallback"); logged by HubBridge.
+    nonisolated(unsafe) static var lastPath = "none"
+    /// hub: last v3 error, if the v1 fallback was used.
+    nonisolated(unsafe) static var lastV3Error: String?
+
+    /// hub: v3 first (Base64 identifier, see hub/patches), re-provision once on a stale blob, then the server's v1 identity.
     private static func fetchRemote(handler: AnisetteServerHandler? = nil) async throws -> ALTAnisetteData {
+        // Blobs made before the Base64 identifier fix were never accepted by our server; drop them once.
+        if !UserDefaults.standard.bool(forKey: "hubAnisetteBase64Reset1") {
+            AnisetteConfigManager.shared.anisetteAdiBlob = nil
+            UserDefaults.standard.set(true, forKey: "hubAnisetteBase64Reset1")
+            debugLog("[AnisetteProvider] hub: cleared pre-fix ADI blob")
+        }
+        lastV3Error = nil
+        do {
+            let d = try await fetchRemoteV3(handler: handler)
+            lastPath = "v3"
+            return d
+        } catch {
+            debugLog("[AnisetteProvider] hub: v3 failed: \(error)")
+            lastV3Error = "\(error.localizedDescription)"
+        }
+        if AnisetteConfigManager.shared.anisetteAdiBlob != nil {
+            AnisetteConfigManager.shared.anisetteAdiBlob = nil
+            do {
+                let d = try await fetchRemoteV3(handler: handler)
+                lastPath = "v3 (re-provisioned)"
+                lastV3Error = nil
+                return d
+            } catch {
+                debugLog("[AnisetteProvider] hub: v3 after re-provisioning failed: \(error)")
+                lastV3Error = "\(error.localizedDescription)"
+            }
+        }
+        let d = try await fetchV1(URL(string: AppConstants.Anisette.Servers.defaultServerURL)!)
+        lastPath = "v1 fallback"
+        return d
+    }
+
+    /// The server's own (v1) machine identity: GET / → all Anisette headers as JSON.
+    private static func fetchV1(_ server: URL) async throws -> ALTAnisetteData {
+        var req = URLRequest(url: server, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await URLSession.shared.data(for: req)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+        guard status == 200, let dict = try JSONSerialization.jsonObject(with: data) as? [String: String] else {
+            throw SideSign.AnisetteError.badServerResponse(statusCode: status, payload: String(decoding: data.prefix(300), as: UTF8.self))
+        }
+        return try SideSign.AnisetteDataManager.validateAndCreateAnisetteData(from: dict)
+    }
+
+    private static func fetchRemoteV3(handler: AnisetteServerHandler? = nil) async throws -> ALTAnisetteData {
         let servers = [URL(string: AppConstants.Anisette.Servers.defaultServerURL)!]   // hub: no list, no fallback
         let startIndex = 0
 

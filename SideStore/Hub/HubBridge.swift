@@ -127,6 +127,15 @@ public final class HubBridge: NSObject, @unchecked Sendable {
         }
     }
 
+    private func fetchAnisette() async throws {
+        stage("anisette")
+        _ = try await AnisetteProvider.fetch(handler: nil)
+        if let v3 = AnisetteProvider.lastV3Error {
+            log("anisette", "v3 didn't work (\(v3)); using the server's v1 identity")
+        }
+        log("anisette", "OK via \(AnisetteProvider.lastPath)")
+    }
+
     // MARK: status
 
     private func status() async throws -> [String: Any] {
@@ -173,8 +182,7 @@ public final class HubBridge: NSObject, @unchecked Sendable {
 
         stage("anisette")
         log("anisette", "fetching anisette data from \(AppConstants.Anisette.Servers.defaultServerURL)…")
-        _ = try await AnisetteProvider.fetch(handler: nil)
-        log("anisette", "OK")
+        try await fetchAnisette()
 
         stage("apple")
         log("apple", "signing in as \(Self.mask(email))…")
@@ -264,8 +272,7 @@ public final class HubBridge: NSObject, @unchecked Sendable {
         guard AuthManager.shared.isAuthenticated else { throw HubError("not signed in to an Apple ID (Hub ▸ Settings ▸ Apple ID)") }
         stage("anisette")
         log("anisette", "checking \(AppConstants.Anisette.Servers.defaultServerURL)…")
-        _ = try await AnisetteProvider.fetch(handler: nil)
-        log("anisette", "OK")
+        try await fetchAnisette()
         guard await startDeviceLink() else { stage("reflector"); throw HubError("can't reach the phone through the reflector") }
 
         stage("refresh")
@@ -311,7 +318,7 @@ public final class HubBridge: NSObject, @unchecked Sendable {
         stage("apple")
         guard AuthManager.shared.isAuthenticated else { throw HubError("not signed in to an Apple ID (Hub ▸ Settings ▸ Apple ID)") }
         stage("anisette")
-        _ = try await AnisetteProvider.fetch(handler: nil)
+        try await fetchAnisette()
         guard await startDeviceLink() else { stage("reflector"); throw HubError("can't reach the phone through the reflector") }
         stage("install")
         log("install", "downloading \(url.lastPathComponent), then sign + install as a standalone app…")
